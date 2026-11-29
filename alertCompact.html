@@ -157,8 +157,9 @@ renderLog();
 /* ---------- table ---------- */
 const newState=()=>({b:null,c:null,price:null,up:false,down:false,seeded:false,curT:null,upAt:null,dnAt:null,bf:false,buyM:false,sellM:false,sig:"",drawn:0,bad:false,last:""});
 CFG.symbols.forEach(s=>ST[s]=newState());
-/* chart link: ?p=BTCUSDT.P&u=<level>; u is left out while nothing is broken */
-const chartUrl=(sym,lv)=>`${CFG.chart}?p=${sym}.P`+(lv==null?"":`&u=${encodeURIComponent(lv)}`);
+/* chart link: ?p=BTCUSDT.P&u=58900.3&i=brokelow(1721)
+   u and i are left out while nothing is broken; the (hhmm) time is the first 1m candle of the break, in the selected zone, and is left out while unknown */
+const chartUrl=(sym,b)=>`${CFG.chart}?p=${sym}.P`+(b?`&u=${encodeURIComponent(b.lv)}&i=${b.side==="up"?"brokehigh":"brokelow"}${b.at?"("+hm(b.at).replace(":","")+")":""}`:"");
 $("rows").innerHTML=CFG.symbols.map(s=>
  `<tr id="r-${s}"${inMode(s)?"":' class="off"'}><td class="sym"><div class="top"><a href="${chartUrl(s)}" target="_blank" rel="noopener noreferrer">${s.replace("USDT","")}</a><span class="status"><span class="badge">Loading</span></span></div><div class="price">–</div></td><td class="prev">–</td></tr>`
 ).join("");
@@ -313,14 +314,14 @@ async function backfill(sym){
     render(sym,true);
   }catch(e){s.bf=false;}
 }
-/* chart link value: the previous high / low that was broken most recently.
+/* chart link info: the previous high / low that was broken most recently -> {side, lv (level), at (1m break time or null)}.
    only high broken -> PDH, only low broken -> PDL, both broken -> the later break (1m times, else detection order), none -> null */
-function breakLevel(s,p,c){
+function breakInfo(s,p,c){
   const up=c.h>p.h, dn=c.l<p.l;
   if(!up&&!dn) return null;
   let d=up?"up":"down";
   if(up&&dn) d=(s.upAt&&s.dnAt&&s.upAt!==s.dnAt)?(s.upAt>s.dnAt?"up":"down"):(s.last||"up");
-  return d==="up"?p.h:p.l;
+  return d==="up"?{side:d,lv:p.h,at:s.upAt}:{side:d,lv:p.l,at:s.dnAt};
 }
 function render(sym,force){
   const s=ST[sym], a=s.c;
@@ -330,8 +331,7 @@ function render(sym,force){
   s.drawn=n;
   const row=$("r-"+sym), p=a[a.length-2], c=a[a.length-1];
   const label=s.buyM&&s.sellM?["both strong","Buy ▲ + Sell ▼"]:s.buyM?["up strong","Buy ▲"]:s.sellM?["dn strong","Sell ▼"]:["","Inside"];
-  const lv=breakLevel(s,p,c);
-  row.querySelector(".top a").href=chartUrl(sym,lv);
+  row.querySelector(".top a").href=chartUrl(sym,breakInfo(s,p,c));
   row.querySelector(".price").textContent=fmt(c.c);
   row.querySelector(".prev").innerHTML=prevCell(p,c.h>p.h,c.l<p.l,s.upAt,s.dnAt);
   row.classList.toggle("m-up",s.buyM);
