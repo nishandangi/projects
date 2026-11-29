@@ -96,7 +96,7 @@ const CFG = {
  symbols:["BTCUSDT","HYPEUSDT","ZECUSDT","NEARUSDT","ETHUSDT","SOLUSDT","BNBUSDT","TRXUSDT","XMRUSDT","BTWUSDT","LSKUSDT","LINKUSDT","AAVEUSDT","UNIUSDT","XRPUSDT","LTCUSDT","BCHUSDT","SUIUSDT","TAOUSDT","ADAUSDT","AVAXUSDT","DOTUSDT","ETCUSDT","FILUSDT","XLMUSDT"],
  focus:["BTCUSDT","HYPEUSDT","ZECUSDT","ETHUSDT","SOLUSDT"],   // Focus mode: only these rows show and alert
  interval:"1d",
- chart:"https://www.tradingview.com/chart/uEMj43E3/?symbol=BINANCE%3A",
+ chart:"https://nishandangi.github.io/projects/chartCompact?u=",   // symbol link = this + the most recently broken previous high / low
  ws:"wss://fstream.binance.com/market/stream",
  api:"https://fapi.binance.com/fapi/v1/klines",
  syncMs:9e5, syncDelay:3000, timeoutMs:15000,
@@ -155,10 +155,10 @@ $("clearLog").addEventListener("click",()=>{alerts=[];saveAlerts();renderLog();}
 renderLog();
 
 /* ---------- table ---------- */
-const newState=()=>({b:null,c:null,price:null,up:false,down:false,seeded:false,curT:null,upAt:null,dnAt:null,bf:false,buyM:false,sellM:false,sig:"",drawn:0,bad:false});
+const newState=()=>({b:null,c:null,price:null,up:false,down:false,seeded:false,curT:null,upAt:null,dnAt:null,bf:false,buyM:false,sellM:false,sig:"",drawn:0,bad:false,last:""});
 CFG.symbols.forEach(s=>ST[s]=newState());
 $("rows").innerHTML=CFG.symbols.map(s=>
- `<tr id="r-${s}"${inMode(s)?"":' class="off"'}><td class="sym"><div class="top"><a href="${CFG.chart}${s}.P" target="_blank" rel="noopener noreferrer">${s.replace("USDT","")}</a><span class="status"><span class="badge">Loading</span></span></div><div class="price">–</div></td><td class="prev">–</td></tr>`
+ `<tr id="r-${s}"${inMode(s)?"":' class="off"'}><td class="sym"><div class="top"><a href="${CFG.chart}" target="_blank" rel="noopener noreferrer">${s.replace("USDT","")}</a><span class="status"><span class="badge">Loading</span></span></div><div class="price">–</div></td><td class="prev">–</td></tr>`
 ).join("");
 
 const fmt=v=>v>=1000?v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):v>=1?v.toFixed(4):v.toFixed(6);
@@ -279,12 +279,13 @@ function evaluate(sym,tm){
   if(tm&&dn&&!s.down&&!s.dnAt) s.dnAt=tm;
 
   /* previous candle colour picks the rule; running high above previous high -> rule.up, low below previous low -> rule.down.
-     each side fires once per candle; the first load, an interval switch and a zone switch stay silent */
+     each side fires once per candle; the first load, an interval switch and a zone switch stay silent.
+     s.last remembers which side was detected last, it decides the chart link when both sides are broken */
   const pg=p.c>=p.o, rule=CFG.rules[pg?"green":"red"];
   const sUp=up?rule.up:"", sDn=dn?rule.down:"";
   const buyM=sUp==="buy"||sDn==="buy", sellM=sUp==="sell"||sDn==="sell";
-  if(sUp&&!s.up){s.up=true;if(s.seeded)alertFor(sym,"up",sUp,pg,p.h,c.h,s.upAt);}
-  if(sDn&&!s.down){s.down=true;if(s.seeded)alertFor(sym,"down",sDn,pg,p.l,c.l,s.dnAt);}
+  if(sUp&&!s.up){s.up=true;s.last="up";if(s.seeded)alertFor(sym,"up",sUp,pg,p.h,c.h,s.upAt);}
+  if(sDn&&!s.down){s.down=true;s.last="down";if(s.seeded)alertFor(sym,"down",sDn,pg,p.l,c.l,s.dnAt);}
   s.seeded=true;
   if(!tm&&!s.bf&&((up&&!s.upAt)||(dn&&!s.dnAt))) backfill(sym);
 
@@ -310,6 +311,15 @@ async function backfill(sym){
     render(sym,true);
   }catch(e){s.bf=false;}
 }
+/* chart link value: the previous high / low that was broken most recently.
+   only high broken -> PDH, only low broken -> PDL, both broken -> the later break (1m times, else detection order), none -> null */
+function breakLevel(s,p,c){
+  const up=c.h>p.h, dn=c.l<p.l;
+  if(!up&&!dn) return null;
+  let d=up?"up":"down";
+  if(up&&dn) d=(s.upAt&&s.dnAt&&s.upAt!==s.dnAt)?(s.upAt>s.dnAt?"up":"down"):(s.last||"up");
+  return d==="up"?p.h:p.l;
+}
 function render(sym,force){
   const s=ST[sym], a=s.c;
   if(!a||a.length<2) return;
@@ -318,6 +328,8 @@ function render(sym,force){
   s.drawn=n;
   const row=$("r-"+sym), p=a[a.length-2], c=a[a.length-1];
   const label=s.buyM&&s.sellM?["both strong","Buy ▲ + Sell ▼"]:s.buyM?["up strong","Buy ▲"]:s.sellM?["dn strong","Sell ▼"]:["","Inside"];
+  const lv=breakLevel(s,p,c);
+  row.querySelector(".top a").href=CFG.chart+(lv==null?"":encodeURIComponent(lv));
   row.querySelector(".price").textContent=fmt(c.c);
   row.querySelector(".prev").innerHTML=prevCell(p,c.h>p.h,c.l<p.l,s.upAt,s.dnAt);
   row.classList.toggle("m-up",s.buyM);
@@ -409,8 +421,9 @@ function resetView(){
   applyIv();
   for(const sym of CFG.symbols){
     const s=ST[sym], row=$("r-"+sym);
-    Object.assign(s,{b:null,c:null,seeded:false,curT:null,up:false,down:false,upAt:null,dnAt:null,bf:false,sig:"",buyM:false,sellM:false});
+    Object.assign(s,{b:null,c:null,seeded:false,curT:null,up:false,down:false,upAt:null,dnAt:null,bf:false,sig:"",buyM:false,sellM:false,last:""});
     row.classList.remove("flash-up","flash-dn","m-up","m-dn");
+    row.querySelector(".top a").href=CFG.chart;
     if(!s.bad){
       row.querySelector(".price").textContent="–";
       row.querySelector(".prev").textContent="–";
