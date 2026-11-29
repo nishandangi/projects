@@ -2,354 +2,450 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" type="image/png" href="https://media.silhouettedesignstore.com/media/catalog/product/cache/07724bc829ac4d331e977e053f440786/h/e/heart-letter-i.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<title>PDH/PDL Scanner</title>
+<meta name="theme-color" content="#0b1220">
+<title>alert</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#121a2b;--line:#26334a;--muted:#91a0b8;--text:#edf3ff;--green:#19c784;--red:#ff5968;--yellow:#f5c451}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-h1{font-size:16px;margin:0}
-.conn{display:flex;align-items:center;font-size:11px;color:var(--muted);margin-top:2px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--yellow);margin-right:6px}
-.dot.on{background:var(--green)}.dot.off{background:var(--red)}
-.icons{display:flex;gap:6px}
-button{font:inherit;color:var(--text);background:#1c2a43;border:1px solid #344665;cursor:pointer}
-.icon{width:38px;height:38px;padding:0;border-radius:10px;font-size:16px}
-.icon.on{border-color:var(--green);background:#143a31}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.sum{display:flex;gap:12px;font-weight:700;font-size:15px}
-.chips{display:flex;gap:4px}
-.chip{padding:6px 12px;font-size:12px;border-radius:16px;color:var(--muted);background:none;border-color:var(--line)}
-.chip.sel{background:#263957;color:var(--text);border-color:#344665}
-#list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.row{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}
-.row:last-child{border-bottom:0}
-.row.is-up{box-shadow:inset 3px 0 0 var(--green)}
-.row.is-dn{box-shadow:inset 3px 0 0 var(--red)}
-.main{display:grid;grid-template-columns:minmax(48px,1fr) auto 84px;gap:10px;align-items:center}
-.sym{font-weight:700;font-size:15px}
-.px{text-align:right;font-variant-numeric:tabular-nums}
-.badge{justify-self:end;min-width:84px;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;padding:3px 8px;border-radius:6px}
-.badge.up{background:#123d31;color:#50e0a4}
-.badge.dn{background:#49232c;color:#ff8490}
-.badge.in{color:var(--muted);font-weight:600}
-.badge.in.h{color:#6fcfa5}.badge.in.l{color:#ff8f99}
-.detail{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.high{color:var(--green)}.low{color:var(--red)}
-.empty{padding:22px 12px;text-align:center;color:var(--muted)}
-h2{font-size:13px;margin:16px 0 6px}
-#alerts{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 12px}
-.alert{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
-.alert:last-child{border-bottom:0}
-.alert b{font-weight:700}
-small,.muted{color:var(--muted)}
-small{font-size:11px}
-.foot{font-size:11px;color:var(--muted);margin:12px 2px 0}
+:root{--bg:#0b1220;--panel:rgba(20,30,50,.72);--panel2:rgba(28,40,64,.85);--line:rgba(120,140,180,.18);--text:#e6ebf5;--muted:#8b97ad;--up:#2ebd85;--dn:#f6465d;--accent:#f0b90b;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{min-height:100vh;max-width:640px;margin:0 auto;color:var(--text);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(8px,env(safe-area-inset-top)) 8px max(12px,env(safe-area-inset-bottom))}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+button,select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:32px;font:inherit;font-size:12px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:#1a1500;border-color:var(--accent);font-weight:600}
+button[aria-pressed="true"].tg{border-color:var(--accent);color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;border-radius:0;color:var(--muted);background:transparent}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:rgba(120,140,180,.18);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+#state{width:100%;font-size:11px;color:var(--muted)}#state.err{color:var(--dn)}
+.wrap{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}
+table{border-collapse:collapse;width:100%}
+th{color:var(--muted);font-weight:500;font-size:11px;text-align:left;padding:5px 8px;background:var(--panel2)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td.sym{width:46%}td.prev{width:54%}
+.top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.top a{font-weight:650;font-size:14px;color:inherit;text-decoration:none}
+.price{font-size:14px;font-weight:600;margin-top:1px}
+.lv{color:var(--muted);font-size:12px;white-space:nowrap}.lv b{color:var(--text);font-weight:500}
+.lv b.hit-up{color:var(--up);font-weight:700}.lv b.hit-dn{color:var(--dn);font-weight:700}
+.at{margin-left:5px;font-size:11px;font-weight:700}.at.up{color:var(--up)}.at.dn{color:var(--dn)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;background:none}
+.dot.g{background:var(--up)}.dot.r{background:var(--dn)}
+.badge{display:inline-block;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-size:11px}
+.badge.up{color:var(--up);border-color:var(--up)}.badge.dn{color:var(--dn);border-color:var(--dn)}
+.badge.both,.badge.warn{color:var(--accent);border-color:var(--accent)}
+.badge.strong{font-weight:700;background:rgba(255,255,255,.06)}
+#rows tr.off{display:none}
+body.only-match #rows tr:not(.m-up):not(.m-dn){display:none}
+tr.m-up td.sym{box-shadow:inset 3px 0 0 var(--up)}
+tr.m-dn td.sym{box-shadow:inset 3px 0 0 var(--dn)}
+tr.m-up.m-dn td.sym{box-shadow:inset 3px 0 0 var(--accent)}
+#noMatch{padding:12px;color:var(--muted)}
+tr.flash-up{animation:fu 3s ease-out}tr.flash-dn{animation:fd 3s ease-out}
+@keyframes fu{0%,30%{background:rgba(46,189,133,.28)}100%{background:transparent}}
+@keyframes fd{0%,30%{background:rgba(246,70,93,.28)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){tr.flash-up,tr.flash-dn{animation:none}}
+.head{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px}
+h2{font-size:14px;font-weight:600}
+.head button{min-height:28px;padding:3px 9px}
+#log{list-style:none;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#log li{padding:6px 9px;border-bottom:1px solid var(--line);font-size:12px}
+#log li:last-child{border-bottom:0}#log .empty{color:var(--muted)}
+#log time{color:var(--muted);margin-right:6px}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.foot{font-size:11px;color:var(--muted);margin-top:10px}
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div>
-      <h1>Previous-day breakouts</h1>
-      <div class="conn"><span id="dot" class="dot"></span><span id="connection">Connecting…</span></div>
-    </div>
-    <div class="icons">
-      <button id="soundBtn" class="icon" aria-label="Toggle sound">🔇</button>
-      <button id="notifyBtn" class="icon" aria-label="Enable notifications">🔔</button>
-      <button id="reloadBtn" class="icon" aria-label="Reload daily levels">↻</button>
-    </div>
-  </header>
+<script src="https://nishandangi.com.np/files/t4st.js"></script>
+<audio id="buySound" src="https://nishandangi.com.np/resources/audio/bsignal.mp3" preload="auto"></audio>
+<audio id="sellSound" src="https://nishandangi.com.np/resources/audio/ssignal.mp3" preload="auto"></audio>
 
-  <div class="bar">
-    <div class="sum"><span class="high">▲ <span id="aboveCount">0</span></span><span class="low">▼ <span id="belowCount">0</span></span></div>
-    <div class="chips">
-      <button class="chip sel" data-filter="all">All</button>
-      <button class="chip" data-filter="breaks">Breakouts</button>
-    </div>
+<div class="bar">
+  <div class="seg" id="intervals" role="group" aria-label="Candle interval">
+    <button type="button" data-iv="1d" aria-pressed="true">1d</button>
+    <button type="button" data-iv="4h" aria-pressed="false">4h</button>
+    <button type="button" data-iv="1h" aria-pressed="false">1h</button>
+    <button type="button" data-iv="15m" aria-pressed="false">15m</button>
   </div>
+  <select id="tz" aria-label="Time zone" title="Candles open at midnight of this zone, and all times are shown in it"></select>
+  <button type="button" class="tg" id="modeToggle" aria-pressed="true">Focus</button>
+  <button type="button" class="tg" id="viewToggle" aria-pressed="false">Matches (0)</button>
+  <button class="primary" id="enableBtn">Enable sound</button>
+  <span id="state">Connecting…</span>
+</div>
 
-  <div id="list"><div class="empty">Loading…</div></div>
+<div class="wrap">
+<table>
+  <thead><tr><th>Symbol / Price / Status</th><th id="thPrev">Yesterday (closed)</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div id="noMatch" hidden>No symbol meets the alert condition right now.</div>
+</div>
 
-  <h2>Latest alerts</h2>
-  <div id="alerts"><div class="muted" style="padding:10px 0">No breakouts yet.</div></div>
-
-  <p class="foot">Tap a row for yesterday's high and low. Inside the range, H or L shows the distance to the nearest level. Levels use UTC daily candles. Monitoring only, no trades.</p>
-  <p class="foot" id="unavail"></p>
-</main>
+<div class="head"><h2>Alert log</h2><button id="clearLog" type="button">Reset</button></div>
+<ul id="log"><li class="empty">No alerts yet.</li></ul>
+<p class="foot">Dot = colour of the previous candle. ▲ / ▼ with a time = first minute the running candle broke the previous high / low.</p>
 
 <script>
-"use strict";
-
-//const SYMBOLS = [ "BTCUSDT","HYPEUSDT","ZECUSDT","TLMUSDT","APTUSDT","XAUUSDT","NEARUSDT", "ETHUSDT","SOLUSDT","BNBUSDT","TRXUSDT","XMRUSDT","BTWUSDT","LSKUSDT","LINKUSDT","AAVEUSDT","UNIUSDT","XRPUSDT","LTCUSDT","BCHUSDT","SUIUSDT","TAOUSDT"];
-const SYMBOLS = [
-  "BTCUSDT",
-  "HYPEUSDT",
-  "ZECUSDT",
-  "ETHUSDT",
-  "SOLUSDT"
+const CFG = {
+ symbols:["BTCUSDT","HYPEUSDT","ZECUSDT","NEARUSDT","ETHUSDT","SOLUSDT","BNBUSDT","TRXUSDT","XMRUSDT","BTWUSDT","LSKUSDT","LINKUSDT","AAVEUSDT","UNIUSDT","XRPUSDT","LTCUSDT","BCHUSDT","SUIUSDT","TAOUSDT","ADAUSDT","AVAXUSDT","DOTUSDT","ETCUSDT","FILUSDT","XLMUSDT"],
+ focus:["BTCUSDT","HYPEUSDT","ZECUSDT","ETHUSDT","SOLUSDT"],   // Focus mode: only these rows show and alert
+ interval:"1d",
+ chart:"https://www.tradingview.com/chart/uEMj43E3/?symbol=BINANCE%3A",
+ ws:"wss://fstream.binance.com/market/stream",
+ api:"https://fapi.binance.com/fapi/v1/klines",
+ syncMs:9e5, syncDelay:3000, timeoutMs:15000,
+ /* previous candle colour -> what a break of its high ("up") / low ("down") means */
+ rules:{ green:{up:"sell",down:"buy"}, red:{up:"sell",down:"buy"} }
+};
+const TZS=[
+ {id:"utc",label:"UTC (UTC+0)",off:0},{id:"np",label:"Nepal (UTC+5:45)",off:345},
+ {id:"asia",label:"Asia, SG / HK (UTC+8)",off:480},{id:"eu",label:"Europe, CET (UTC+1)",off:60},
+ {id:"us",label:"America, New York (UTC-5)",off:-300}
 ];
+const IVS={
+ "1d":{prev:"Yesterday",p:"yesterday's",c:"today's"},
+ "4h":{prev:"Previous 4h",p:"previous 4h",c:"current 4h"},
+ "1h":{prev:"Previous 1h",p:"previous 1h",c:"current 1h"},
+ "15m":{prev:"Previous 15m",p:"previous 15m",c:"current 15m"}
+};
+const MS={"1d":864e5,"4h":144e5,"1h":36e5,"15m":9e5};
+const $=id=>document.getElementById(id);
+const ST={};
+let soundOn=false, iv=IVS[CFG.interval]?CFG.interval:"1d", tz=TZS[0];
+const TZK="pdhl.tz.v1", LOGK="pdhl.alerts.v1", MODEK="pdhl.mode.v1", LOG_MAX=50;
+try{ tz=TZS.find(z=>z.id===localStorage.getItem(TZK))||TZS[0]; }catch(e){}
+const off=()=>tz.off*6e4;
+let mode="focus";
+try{ if(localStorage.getItem(MODEK)==="all") mode="all"; }catch(e){}
+const inMode=sym=>mode==="all"||CFG.focus.includes(sym);
 
-const REST = "https://fapi.binance.com";
-const WS_BASE = "wss://fstream.binance.com/market/stream?streams=";
-const state = new Map();
-const alertedToday = new Set();
-const open = new Set();
-let socket = null, reconnectTimer = null, reconnectDelay = 1000;
-let soundEnabled = false, audioContext = null, validSymbols = [], intentionalClose = false;
-let onlyBreaks = false, order = SYMBOLS.slice(), lastSort = 0, renderQueued = false;
-
-const $ = id => document.getElementById(id);
-const short = s => s.replace(/USDT$/, "");
-const utcDayKey = () => new Date().toISOString().slice(0, 10);
-function fmt(v) {
-  if (v == null || !Number.isFinite(v)) return "—";
-  return v.toLocaleString("en-US", {maximumFractionDigits: 10});
-}
-function setConnection(text, mode) {
-  $("connection").textContent = text;
-  $("dot").className = "dot " + (mode || "");
-}
-
-// Classify one symbol: up / dn (broken level), in (inside range), wait, bad.
-function info(s) {
-  if (s.error) return {k: "bad"};
-  if (s.price == null || s.high == null) return {k: "wait"};
-  if (s.price > s.high) { const e = (s.price - s.high) / s.high * 100; return {k: "up", e, sort: -e}; }
-  if (s.price < s.low)  { const e = (s.low - s.price) / s.low * 100;  return {k: "dn", e, sort: -e}; }
-  const dh = (s.high - s.price) / s.price * 100, dl = (s.price - s.low) / s.price * 100;
-  return dh <= dl ? {k: "in", side: "H", d: dh, sort: dh} : {k: "in", side: "L", d: dl, sort: dl};
+/* ---------- time helpers (selected zone) ---------- */
+const pad=n=>String(n).padStart(2,"0");
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const hms=t=>{const d=new Date(t+off());return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())+":"+pad(d.getUTCSeconds());};
+const hm=t=>hms(t).slice(0,5);
+function stamp(ms){
+  const d=new Date(ms+off()), n=new Date(Date.now()+off());
+  const same=d.getUTCFullYear()===n.getUTCFullYear()&&d.getUTCMonth()===n.getUTCMonth()&&d.getUTCDate()===n.getUTCDate();
+  return (same?"":MON[d.getUTCMonth()]+" "+d.getUTCDate()+" ")+hm(ms);
 }
 
-// Breakouts first, then closest to a level. Re-sorted every few seconds so rows don't jump under a tap.
-function resort() {
-  const keyed = SYMBOLS.map(sym => {
-    const i = info(state.get(sym) || {k: "wait", error: null});
-    const g = (i.k === "up" || i.k === "dn") ? 0 : i.k === "in" ? 1 : 2;
-    return {sym, g, s: i.sort ?? 0};
-  });
-  keyed.sort((a, b) => a.g - b.g || a.s - b.s);
-  order = keyed.map(x => x.sym);
-  lastSort = Date.now();
+/* ---------- alert log (kept in localStorage) ---------- */
+let alerts=[];
+try{ const a=JSON.parse(localStorage.getItem(LOGK)); if(Array.isArray(a)) alerts=a.slice(0,LOG_MAX); }catch(e){}
+const saveAlerts=()=>{try{localStorage.setItem(LOGK,JSON.stringify(alerts));}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function renderLog(){
+  $("log").innerHTML=alerts.length
+    ?alerts.map(a=>`<li><time>${stamp(a.t)}</time><span class="${a.up?"pos":"neg"}">${a.up?"▲":"▼"}</span> ${esc(a.msg)}</li>`).join("")
+    :`<li class="empty">No alerts yet.</li>`;
+}
+function addAlert(up,msg){
+  alerts.unshift({t:Date.now(),up,msg});
+  if(alerts.length>LOG_MAX) alerts.length=LOG_MAX;
+  saveAlerts(); renderLog();
+}
+$("clearLog").addEventListener("click",()=>{alerts=[];saveAlerts();renderLog();});
+renderLog();
+
+/* ---------- table ---------- */
+const newState=()=>({b:null,c:null,price:null,up:false,down:false,seeded:false,curT:null,upAt:null,dnAt:null,bf:false,buyM:false,sellM:false,sig:"",drawn:0,bad:false});
+CFG.symbols.forEach(s=>ST[s]=newState());
+$("rows").innerHTML=CFG.symbols.map(s=>
+ `<tr id="r-${s}"${inMode(s)?"":' class="off"'}><td class="sym"><div class="top"><a href="${CFG.chart}${s}.P" target="_blank" rel="noopener noreferrer">${s.replace("USDT","")}</a><span class="status"><span class="badge">Loading</span></span></div><div class="price">–</div></td><td class="prev">–</td></tr>`
+).join("");
+
+const fmt=v=>v>=1000?v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):v>=1?v.toFixed(4):v.toFixed(6);
+const candle=k=>({t:+k[0],o:+k[1],h:+k[2],l:+k[3],c:+k[4]});
+
+function prevCell(p,hitUp,hitDn,upAt,dnAt){
+  const green=p.c>=p.o;
+  const at=(hit,t,dir)=>hit?`<span class="at ${dir}" title="First 1m candle that traded ${dir==="up"?"above the previous high":"below the previous low"}">${dir==="up"?"▲":"▼"} ${t?hm(t):"…"}</span>`:"";
+  return `<div class="lv"><i class="dot ${green?"g":"r"}" title="${IVS[iv].prev} candle ${green?"green":"red"}"></i>H <b class="${hitUp?"hit-up":""}">${fmt(p.h)}</b>${at(hitUp,upAt,"up")}</div>
+  <div class="lv"><i class="dot"></i>L <b class="${hitDn?"hit-dn":""}">${fmt(p.l)}</b>${at(hitDn,dnAt,"dn")}</div>`;
 }
 
-function rowHtml(sym, s, i) {
-  let badge, cls = "";
-  if (i.k === "up") { badge = `<span class="badge up">▲ +${i.e.toFixed(2)}%</span>`; cls = "is-up"; }
-  else if (i.k === "dn") { badge = `<span class="badge dn">▼ -${i.e.toFixed(2)}%</span>`; cls = "is-dn"; }
-  else if (i.k === "in") badge = `<span class="badge in ${i.side === "H" ? "h" : "l"}">${i.side} ${i.d.toFixed(2)}%</span>`;
-  else badge = `<span class="badge in">…</span>`;
-  const detail = open.has(sym)
-    ? `<div class="detail"><span>High <b class="high">${fmt(s.high)}</b></span><span>Low <b class="low">${fmt(s.low)}</b></span></div>` : "";
-  return `<div class="row ${cls}" data-sym="${sym}"><div class="main"><span class="sym">${short(sym)}</span><span class="px">${fmt(s.price)}</span>${badge}</div>${detail}</div>`;
-}
-
-function render() {
-  renderQueued = false;
-  if (Date.now() - lastSort > 4000) resort();
-  let up = 0, dn = 0, html = "";
-  const bad = [];
-  for (const sym of order) {
-    const s = state.get(sym);
-    if (!s) continue;
-    const i = info(s);
-    if (i.k === "bad") { bad.push(sym); continue; }
-    if (i.k === "up") up++;
-    if (i.k === "dn") dn++;
-    if (onlyBreaks && i.k !== "up" && i.k !== "dn") continue;
-    html += rowHtml(sym, s, i);
+/* ---------- candles ---------- */
+/* base Binance interval a candle of interval i is built from: the largest one that divides i and lines up with the zone's midnight */
+const baseFor=i=>["1d","4h","1h","15m"].find(b=>MS[i]%MS[b]===0&&off()%MS[b]===0);
+const startOf=(t,i)=>Math.floor((t+off())/MS[i])*MS[i]-off();
+function agg(bs,i){
+  const out=[]; let cur=null;
+  for(const b of bs){
+    const t=startOf(b.t,i);
+    if(!cur||cur.t!==t){cur={t,o:b.o,h:b.h,l:b.l,c:b.c};out.push(cur);}
+    else{if(b.h>cur.h)cur.h=b.h;if(b.l<cur.l)cur.l=b.l;cur.c=b.c;}
   }
-  $("list").innerHTML = html || `<div class="empty">${onlyBreaks ? "No breakouts right now." : "Loading…"}</div>`;
-  $("aboveCount").textContent = up;
-  $("belowCount").textContent = dn;
-  $("unavail").textContent = bad.length ? "Unavailable: " + bad.map(short).join(", ") : "";
+  if(out.length&&bs.length&&out[0].t!==bs[0].t) out.shift();   // first candle only partly covered
+  return out.slice(-4);
 }
-function scheduleRender() {
-  if (renderQueued) return;
-  renderQueued = true;
-  setTimeout(render, 400);
+/* websocket 1m tick -> running candle (t = open time of that 1m candle) */
+function feed(s,t,o,h,l,c){
+  const a=s.c;
+  if(a&&a.length){
+    const x=a[a.length-1];
+    if(t>=x.t+MS[iv]){a.push({t:startOf(t,iv),o,h,l,c});if(a.length>4)a.shift();}
+    else if(t>=x.t){if(h>x.h)x.h=h;if(l<x.l)x.l=l;x.c=c;}
+  }
+  s.price=c;
+}
+function rebuild(sym){
+  const s=ST[sym];
+  s.c=s.b&&s.b.length?agg(s.b,iv):null;
+  const n=Date.now();
+  if(s.price!=null) feed(s,n-n%6e4,s.price,s.price,s.price,s.price);
+  evaluate(sym,null);
 }
 
-function addAlert(symbol, direction, price, level) {
-  const key = `${utcDayKey()}|${symbol}|${direction}`;
-  if (alertedToday.has(key)) return;
-  alertedToday.add(key);
-  const up = direction === "UP";
-  const time = new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
-  const el = document.createElement("div");
-  el.className = "alert";
-  el.innerHTML = `<b class="${up ? "high" : "low"}">${up ? "▲" : "▼"} ${short(symbol)}</b><span>${fmt(price)}</span><small>${up ? "above high" : "below low"} ${fmt(level)} · ${time}</small>`;
-  const box = $("alerts");
-  if (box.firstElementChild?.classList.contains("muted")) box.innerHTML = "";
-  box.prepend(el);
-  while (box.children.length > 6) box.lastElementChild.remove();
-  lastSort = 0; // bring the new breakout to the top
-  if (soundEnabled) beep(direction);
-  try {
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(`${short(symbol)} ${up ? "above high" : "below low"}`, {body: `Price ${fmt(price)} crossed ${fmt(level)}`});
+/* ---------- REST: history only, synced every 15 minutes ---------- */
+let banUntil=0, cyc=0, timer=null, nextSync=0;
+const banned=()=>Date.now()<banUntil;
+async function getKlines(sym,i,limit,extra){
+  if(banned()) throw new Error("banned");
+  const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),CFG.timeoutMs);
+  try{
+    const r=await fetch(`${CFG.api}?symbol=${sym}&interval=${i}&limit=${limit}${extra||""}`,{signal:ctl.signal});
+    const d=await r.json().catch(()=>null);
+    if(r.status===418||r.status===429){
+      const m=/banned until (\d+)/.exec(d&&d.msg||"");
+      banUntil=m?+m[1]:Date.now()+(+r.headers.get("retry-after")||60)*1000;
+      throw new Error("banned");
     }
-  } catch (e) { console.warn("Notification unavailable", e); }
+    if(!Array.isArray(d)) throw new Error(d&&d.msg?d.msg:"Bad response");
+    return d;
+  }finally{clearTimeout(tm);}
 }
-function beep(direction) {
-  try {
-    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") audioContext.resume();
-    const osc = audioContext.createOscillator(), gain = audioContext.createGain();
-    osc.connect(gain); gain.connect(audioContext.destination);
-    osc.frequency.value = direction === "UP" ? 880 : 440;
-    gain.gain.setValueAtTime(0.16, audioContext.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.35);
-    osc.start(); osc.stop(audioContext.currentTime + 0.36);
-  } catch (e) { console.warn("Audio unavailable", e); }
+function fail(sym,e){
+  const m=String(e&&e.message||e), bad=/invalid symbol/i.test(m);
+  if(bad) ST[sym].bad=true;
+  if(bad||!ST[sym].c)
+    $("r-"+sym).querySelector(".status").innerHTML=`<span class="badge warn">${bad?"Not listed":m==="banned"?"REST paused":"Retrying"}</span>`;
 }
-
-async function fetchDailyLevels() {
-  setConnection("Loading daily levels…", "");
-  for (const symbol of SYMBOLS) state.set(symbol, {high: null, low: null, price: null, error: null});
-  render();
-
-  // Keep only active USDT perpetual contracts.
-  const infoResponse = await fetch(`${REST}/fapi/v1/exchangeInfo`);
-  if (!infoResponse.ok) throw new Error(`Exchange info HTTP ${infoResponse.status}`);
-  const exchange = await infoResponse.json();
-  const available = new Set(exchange.symbols
-    .filter(x => x.status === "TRADING" && x.contractType === "PERPETUAL" && x.quoteAsset === "USDT")
-    .map(x => x.symbol));
-  validSymbols = SYMBOLS.filter(s => available.has(s));
-
-  await Promise.all(SYMBOLS.map(async symbol => {
-    const s = state.get(symbol);
-    if (!available.has(symbol)) { s.error = "Not an active USDT perpetual contract"; return; }
-    try {
-      const response = await fetch(`${REST}/fapi/v1/klines?symbol=${symbol}&interval=1d&limit=3`);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const candles = await response.json();
-      const now = Date.now();
-      const closed = candles.filter(c => Number(c[6]) < now); // last fully closed daily candle
-      if (!closed.length) throw new Error("No completed daily candle returned");
-      const y = closed[closed.length - 1];
-      s.high = Number(y[2]);
-      s.low = Number(y[3]);
-    } catch (err) {
-      s.error = err.message;
-      console.warn(symbol, err);
-    }
+/* previous + running candle of the selected interval, for every symbol. Runs at start, on interval / zone change,
+   after a reconnect, when the tab comes back, and every 15 minutes */
+async function load(){
+  const my=++cyc, dead=()=>my!==cyc;
+  clearTimeout(timer);
+  const b=baseFor(iv), t0=startOf(Date.now(),iv)-MS[iv];
+  let ok=true;
+  await Promise.all(CFG.symbols.filter(x=>!ST[x].bad).map(async sym=>{
+    try{
+      const k=await getKlines(sym,b,Math.min(1500,Math.ceil((Date.now()-t0)/MS[b])+2),`&startTime=${t0}`);
+      if(dead()) return;
+      ST[sym].b=k.map(candle);
+      rebuild(sym);
+    }catch(e){if(!dead()){ok=false;fail(sym,e);}}
   }));
-
-  resort();
-  render();
-  connectWebSocket();
+  if(dead()) return;
+  const n=CFG.syncMs, wait=banned()?Math.max(5000,banUntil-Date.now()+1500):ok?n-Date.now()%n+CFG.syncDelay:30000;
+  nextSync=Date.now()+wait;
+  timer=setTimeout(load,wait);
 }
 
-function connectWebSocket() {
-  clearTimeout(reconnectTimer);
-  if (!validSymbols.length) { setConnection("No valid symbols to stream", "off"); return; }
-  const url = WS_BASE + validSymbols.map(s => `${s.toLowerCase()}@aggTrade`).join("/");
-  setConnection("Connecting…", "");
-  intentionalClose = false;
-  try { socket = new WebSocket(url); } catch (err) { scheduleReconnect(); return; }
+/* ---------- alerts ---------- */
+function play(id){
+  if(!soundOn) return;
+  const a=$(id); a.currentTime=0; a.play().catch(()=>{});
+}
+function alertFor(sym,dir,side,prevGreen,lv,now,at){
+  if(!inMode(sym)) return;                       // Focus mode: only the focus symbols alert
+  const name=sym.replace("USDT",""), L=IVS[iv], buy=side==="buy";
+  const msg=`${name} ${side.toUpperCase()}${at?" "+hm(at):""}: ${L.p} candle ${prevGreen?"green":"red"}, `+(dir==="up"
+    ?`broke above ${L.p} high ${fmt(lv)} (${L.c} high ${fmt(now)})`:`broke below ${L.p} low ${fmt(lv)} (${L.c} low ${fmt(now)})`);
+  play(buy?"buySound":"sellSound");
+  const row=$("r-"+sym);
+  row.classList.remove("flash-up","flash-dn"); void row.offsetWidth; row.classList.add(buy?"flash-up":"flash-dn");
+  addAlert(buy,msg);
+  try{
+    if("Notification" in window&&Notification.permission==="granted")
+      new Notification(buy?"Buy signal":"Sell signal",{body:msg,tag:sym+dir+iv});
+  }catch(e){}
+}
 
-  socket.onopen = () => {
-    reconnectDelay = 1000;
-    setConnection(`Live · ${validSymbols.length} symbols`, "on");
-  };
-  socket.onmessage = event => {
-    try {
-      const trade = JSON.parse(event.data).data;
-      if (!trade || !trade.s || !trade.p) return;
-      const s = state.get(trade.s);
-      if (!s || s.high == null || s.low == null) return;
-      const price = Number(trade.p);
-      if (!Number.isFinite(price)) return;
-      const previous = s.price;
-      s.price = price;
-      // Alert only on a real crossing after the first live price.
-      if (previous != null) {
-        if (previous <= s.high && price > s.high) addAlert(trade.s, "UP", price, s.high);
-        if (previous >= s.low && price < s.low) addAlert(trade.s, "DOWN", price, s.low);
-      }
-      scheduleRender();
-    } catch (err) { console.warn("WebSocket message parse error", err); }
-  };
-  socket.onerror = () => setConnection("WebSocket error", "off");
-  socket.onclose = () => {
-    if (!intentionalClose) {
-      setConnection("Disconnected · reconnecting…", "off");
-      scheduleReconnect();
+/* tm = open time of the live 1m candle (websocket tick), null = update came from REST */
+function evaluate(sym,tm){
+  const s=ST[sym], a=s.c;
+  if(!a||a.length<2) return;
+  const p=a[a.length-2], c=a[a.length-1];
+  if(s.curT!==c.t){s.curT=c.t;s.up=s.down=false;s.upAt=s.dnAt=null;s.bf=false;}   // new candle
+  const up=c.h>p.h, dn=c.l<p.l;
+  if(tm&&up&&!s.up&&!s.upAt) s.upAt=tm;
+  if(tm&&dn&&!s.down&&!s.dnAt) s.dnAt=tm;
+
+  /* previous candle colour picks the rule; running high above previous high -> rule.up, low below previous low -> rule.down.
+     each side fires once per candle; the first load, an interval switch and a zone switch stay silent */
+  const pg=p.c>=p.o, rule=CFG.rules[pg?"green":"red"];
+  const sUp=up?rule.up:"", sDn=dn?rule.down:"";
+  const buyM=sUp==="buy"||sDn==="buy", sellM=sUp==="sell"||sDn==="sell";
+  if(sUp&&!s.up){s.up=true;if(s.seeded)alertFor(sym,"up",sUp,pg,p.h,c.h,s.upAt);}
+  if(sDn&&!s.down){s.down=true;if(s.seeded)alertFor(sym,"down",sDn,pg,p.l,c.l,s.dnAt);}
+  s.seeded=true;
+  if(!tm&&!s.bf&&((up&&!s.upAt)||(dn&&!s.dnAt))) backfill(sym);
+
+  const sig=`${buyM}${sellM}${up}${dn}`, changed=sig!==s.sig;
+  s.sig=sig; s.buyM=buyM; s.sellM=sellM;
+  render(sym,changed||!tm);
+}
+/* a break that already existed at (re)load has no known time: read the 1m candles of the running candle once */
+async function backfill(sym){
+  const s=ST[sym], a=s.c, p=a[a.length-2], t0=a[a.length-1].t, my=iv;
+  s.bf=true;
+  try{
+    const k=await getKlines(sym,"1m",Math.min(1500,Math.ceil(MS[my]/6e4)+2),`&startTime=${t0}`);
+    const a2=s.c;
+    if(my!==iv||!a2||a2[a2.length-1].t!==t0) return;
+    s.upAt=s.dnAt=null;
+    for(const x of k){
+      const t=+x[0];
+      if(!s.upAt&&+x[2]>p.h) s.upAt=t;
+      if(!s.dnAt&&+x[3]<p.l) s.dnAt=t;
+      if(s.upAt&&s.dnAt) break;
     }
+    render(sym,true);
+  }catch(e){s.bf=false;}
+}
+function render(sym,force){
+  const s=ST[sym], a=s.c;
+  if(!a||a.length<2) return;
+  const n=Date.now();
+  if(!force&&n-s.drawn<400) return;               // the stream ticks ~4x a second, the DOM does not need all of them
+  s.drawn=n;
+  const row=$("r-"+sym), p=a[a.length-2], c=a[a.length-1];
+  const label=s.buyM&&s.sellM?["both strong","Buy ▲ + Sell ▼"]:s.buyM?["up strong","Buy ▲"]:s.sellM?["dn strong","Sell ▼"]:["","Inside"];
+  row.querySelector(".price").textContent=fmt(c.c);
+  row.querySelector(".prev").innerHTML=prevCell(p,c.h>p.h,c.l<p.l,s.upAt,s.dnAt);
+  row.classList.toggle("m-up",s.buyM);
+  row.classList.toggle("m-dn",s.sellM);
+  row.querySelector(".status").innerHTML=`<span class="badge ${label[0]}">${label[1]}</span>`;
+  refreshView();
+}
+
+/* ---------- websocket: the only source of live price ---------- */
+let ws=null, wsGen=0, wsTry=0, wsLast=0, wsSeen=false;
+const wsOpen=()=>ws&&ws.readyState===1;
+function connect(){
+  const my=++wsGen;
+  if(ws){try{ws.close();}catch(e){}}
+  ws=new WebSocket(CFG.ws);
+  ws.onopen=()=>{
+    if(my!==wsGen) return;
+    wsTry=0;
+    ws.send(JSON.stringify({method:"SUBSCRIBE",params:CFG.symbols.map(s=>s.toLowerCase()+"@kline_1m"),id:1}));
+    if(wsSeen) load();                            // after a reconnect, refill whatever was missed
+    wsSeen=true;
   };
+  ws.onmessage=e=>{
+    if(my!==wsGen) return;
+    wsLast=Date.now();
+    let m; try{m=JSON.parse(e.data);}catch(x){return;}
+    const d=m&&m.data;
+    if(d&&d.e==="kline") onKline(d.s,d.k);
+  };
+  ws.onclose=()=>{
+    if(my!==wsGen) return;
+    wsTry++;
+    setTimeout(()=>{if(my===wsGen)connect();},Math.min(30000,1000*2**Math.min(wsTry,5)));
+  };
+  ws.onerror=()=>{};
 }
-function scheduleReconnect() {
-  clearTimeout(reconnectTimer);
-  reconnectTimer = setTimeout(connectWebSocket, reconnectDelay);
-  reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+function onKline(sym,k){
+  const s=ST[sym]; if(!s) return;
+  const t=+k.t;
+  feed(s,t,+k.o,+k.h,+k.l,+k.c);
+  evaluate(sym,t);
 }
+/* phones pause background tabs: reconnect and re-sync when the tab comes back */
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) return;
+  if(!ws||ws.readyState>1) connect();
+  load();
+});
 
-async function reloadAll(errPrefix) {
-  intentionalClose = true;
-  clearTimeout(reconnectTimer);
-  if (socket) socket.close();
-  try { await fetchDailyLevels(); }
-  catch (err) { setConnection(errPrefix + err.message, "off"); }
+/* ---------- controls ---------- */
+$("enableBtn").addEventListener("click",async()=>{
+  for(const id of ["buySound","sellSound"]){
+    const a=$(id); a.muted=true;
+    try{await a.play();a.pause();a.currentTime=0;}catch(e){}
+    a.muted=false;
+  }
+  soundOn=true;
+  $("enableBtn").textContent="Sound on";
+  $("enableBtn").classList.remove("primary");
+  try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
+});
+function refreshView(){
+  const n=document.querySelectorAll("#rows tr:not(.off).m-up, #rows tr:not(.off).m-dn").length;
+  const on=document.body.classList.contains("only-match"), b=$("viewToggle");
+  b.setAttribute("aria-pressed",String(on));
+  b.textContent=on?"Show all":`Matches (${n})`;
+  $("noMatch").hidden=!(on&&n===0);
 }
-
-// Controls
-$("soundBtn").addEventListener("click", async () => {
-  soundEnabled = !soundEnabled;
-  $("soundBtn").textContent = soundEnabled ? "🔊" : "🔇";
-  $("soundBtn").classList.toggle("on", soundEnabled);
-  if (soundEnabled) {
-    audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") await audioContext.resume();
-    beep("UP");
+$("viewToggle").addEventListener("click",()=>{document.body.classList.toggle("only-match");refreshView();});
+/* focus / all: rows are only shown or hidden, every symbol keeps streaming */
+function applyMode(){
+  CFG.symbols.forEach(s=>$("r-"+s).classList.toggle("off",!inMode(s)));
+  const b=$("modeToggle");
+  b.setAttribute("aria-pressed",String(mode==="focus"));
+  b.textContent=mode==="focus"?`Focus (${CFG.focus.length})`:`All (${CFG.symbols.length})`;
+  refreshView();
+}
+$("modeToggle").addEventListener("click",()=>{
+  mode=mode==="focus"?"all":"focus";
+  try{localStorage.setItem(MODEK,mode);}catch(e){}
+  applyMode();
+});
+function applyIv(){
+  $("thPrev").textContent=`${IVS[iv].prev} (closed)`;
+  document.querySelectorAll("#intervals button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.iv===iv)));
+}
+/* interval or zone changed: reload every row silently (a switch never fires an alert) */
+function resetView(){
+  applyIv();
+  for(const sym of CFG.symbols){
+    const s=ST[sym], row=$("r-"+sym);
+    Object.assign(s,{b:null,c:null,seeded:false,curT:null,up:false,down:false,upAt:null,dnAt:null,bf:false,sig:"",buyM:false,sellM:false});
+    row.classList.remove("flash-up","flash-dn","m-up","m-dn");
+    if(!s.bad){
+      row.querySelector(".price").textContent="–";
+      row.querySelector(".prev").textContent="–";
+      row.querySelector(".status").innerHTML=`<span class="badge">Loading</span>`;
+    }
   }
+  refreshView(); renderLog(); load();
+}
+$("intervals").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-iv]");
+  if(!b||b.dataset.iv===iv) return;
+  iv=b.dataset.iv;
+  resetView();
 });
-$("notifyBtn").addEventListener("click", async () => {
-  if (!("Notification" in window)) { alert("Browser notifications are not supported here."); return; }
-  const permission = await Notification.requestPermission();
-  $("notifyBtn").classList.toggle("on", permission === "granted");
+$("tz").innerHTML=TZS.map(z=>`<option value="${z.id}">${z.label}</option>`).join("");
+$("tz").value=tz.id;
+$("tz").addEventListener("change",()=>{
+  tz=TZS.find(z=>z.id===$("tz").value)||TZS[0];
+  try{localStorage.setItem(TZK,tz.id);}catch(e){}
+  resetView();
 });
-$("reloadBtn").addEventListener("click", () => reloadAll("Load failed: "));
-document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
-  onlyBreaks = chip.dataset.filter === "breaks";
-  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("sel", c === chip));
-  render();
-}));
-$("list").addEventListener("click", e => {
-  const row = e.target.closest(".row");
-  if (!row) return;
-  const sym = row.dataset.sym;
-  open.has(sym) ? open.delete(sym) : open.add(sym);
-  render();
-});
+function setState(){
+  const live=wsOpen(), p=[];
+  p.push(live?`Live${wsLast?" · tick "+hms(wsLast):""}`:"Stream disconnected, reconnecting…");
+  p.push(banned()?`REST paused until ${hms(banUntil)}`:nextSync?`next sync ${hm(nextSync)}`:"loading…");
+  if(!soundOn) p.push("sound off");
+  $("state").className=!live||banned()?"err":"";
+  $("state").textContent=p.join(" · ");
+}
+setInterval(setState,1000);
 
-// Phones suspend background tabs: reconnect when the tab comes back.
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && !intentionalClose && validSymbols.length && (!socket || socket.readyState > 1)) {
-    reconnectDelay = 1000;
-    connectWebSocket();
-  }
-});
-
-// Roll the daily levels over after the UTC day changes.
-let lastUtcDay = utcDayKey();
-setInterval(() => {
-  const today = utcDayKey();
-  if (today !== lastUtcDay) {
-    lastUtcDay = today;
-    alertedToday.clear();
-    reloadAll("Daily refresh failed: ");
-  }
-}, 30000);
-
-fetchDailyLevels().catch(err => {
-  console.error(err);
-  setConnection("Startup failed: " + err.message, "off");
-});
+applyIv();
+applyMode();
+connect();
+load();
 </script>
 </body>
 </html>
