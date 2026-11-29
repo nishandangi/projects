@@ -26,6 +26,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:#131722;color:#d1d4d
 .opt:hover{border-color:#2962ff}
 .opt.on{background:#2962ff;border-color:#2962ff;color:#fff}
 #fab:focus-visible,.opt:focus-visible{outline:2px solid #2962ff;outline-offset:2px}
+
+/* small floating UTC clock, top centre */
+#clock{position:fixed;z-index:15;top:calc(max(8px,env(safe-area-inset-top)) + 4px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px solid #363c4e;border-radius:14px;background:rgba(30,34,45,.85);color:#d1d4dc;font:bold 13px ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#clock small{font:bold 9px Arial,sans-serif;color:#9aa1b2}
 #msg{position:fixed;z-index:15;left:max(8px,env(safe-area-inset-left));bottom:max(30px,env(safe-area-inset-bottom));padding:6px 10px;border-radius:8px;background:rgba(30,34,45,.95);border:1px solid #363c4e;color:#f6465d;font-size:12px}
 </style>
 </head>
@@ -34,6 +38,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#131722;color:#d1d4d
 <main id="chart"></main>
 <div id="scrim" hidden></div>
 <button type="button" id="fab" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><span id="fabLabel">BTC</span><i>▼</i></button>
+<div id="clock" title="UTC time"><span id="clockTime">--:--:--</span><small>UTC</small></div>
 <nav id="menu" hidden aria-label="Trading pairs"></nav>
 <div id="msg" hidden></div>
 
@@ -44,6 +49,7 @@ const CFG = {
     ws: "wss://fstream.binance.com/market/stream",
     bars: 150,                  // candles in view when a pair loads
     lineColor: "#f0b90b",
+    lineTitle: "u",             // label on the line when the link has no i=
     symbols: [
         "AAVEUSDT","ADAUSDT","AVAXUSDT","BCHUSDT","BNBUSDT","BTCUSDT","BTWUSDT","DOTUSDT",
         "ETCUSDT","ETHUSDT","FILUSDT","HYPEUSDT","LINKUSDT","LTCUSDT","NEARUSDT","SOLUSDT",
@@ -54,7 +60,7 @@ const CFG = {
 const $ = id => document.getElementById(id);
 const shortName = s => s.replace(/USDT$/i, "");
 let current = CFG.defaults[0];
-let lineVals = [], lines = [];
+let lineVals = [], lines = [], lineTitle = CFG.lineTitle;
 
 /* ---------- chart ---------- */
 const chart = LightweightCharts.createChart($("chart"), {
@@ -78,22 +84,24 @@ const series = chart.addCandlestickSeries({
     }
 });
 
-/* ---------- URL: ?pair=ethusdt.p&u=60102  (u = price of the line, several: u=60102,61500) ---------- */
+/* ---------- URL: ?p=SOLUSDT.P&u=72.25&i=brokehigh(1432)
+   p = pair, u = price of the line (several: u=60102,61500), i = text shown on the line ---------- */
 function normalize(raw) {
     if (!raw) return null;
     let s = raw.trim().toUpperCase().replace(/^BINANCE:/, "").replace(/\.P$/, "");
-    if (!s.endsWith("USDT")) s += "USDT";          // ?p=HYPE also works
+    if (!s.endsWith("USDT")) s += "USDT";          // ?p=SOL also works
     return CFG.symbols.includes(s) ? s : null;
 }
 function readUrl() {
     const q = new URLSearchParams(location.search);
     current = normalize(q.get("p") || q.get("pair") || (q.get("pairs") || "").split(",")[0]) || CFG.defaults[0];
+    lineTitle = (q.get("i") || "").trim() || CFG.lineTitle;
     return (q.get("u") || "").split(",").map(parseFloat).filter(v => Number.isFinite(v) && v > 0);
 }
 function writeUrl() {
     try {
         const url = new URL(location.href);
-        ["pair", "pairs", "u"].forEach(k => url.searchParams.delete(k));  // the line belongs to the pair the link was opened with
+        ["pair", "pairs", "u", "i"].forEach(k => url.searchParams.delete(k));   // the line belongs to the pair the link was opened with
         url.searchParams.set("p", current + ".P");
         history.pushState({ pair: current }, "", url);
     } catch (e) {}
@@ -103,7 +111,7 @@ function setLines(vals) {
     lineVals = vals.slice();
     lines = vals.map(price => series.createPriceLine({
         price, color: CFG.lineColor, lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid,
-        axisLabelVisible: true, title: "u"
+        axisLabelVisible: true, title: lineTitle
     }));
 }
 
@@ -191,6 +199,14 @@ $("fab").addEventListener("click", () => setMenu($("menu").hidden));
 $("scrim").addEventListener("click", () => setMenu(false));
 document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 window.addEventListener("popstate", () => { setLines(readUrl()); fit = true; applyState(); loadSymbol(); });
+
+/* ---------- UTC clock (UTC+0), ticks on the second ---------- */
+function tickClock() {
+    const d = new Date(), p = n => String(n).padStart(2, "0");
+    $("clockTime").textContent = `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+    setTimeout(tickClock, 1000 - Date.now() % 1000);
+}
+tickClock();
 
 setLines(readUrl());
 applyState();
