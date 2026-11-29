@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131722">
+<link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/8068/8068184.png">
+<title>quardric1m</title>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#131722;color:#d1d4dc;font-family:Arial,sans-serif}
+#chart{position:fixed;inset:0}
+
+/* floating button, top left */
+#fab{position:fixed;z-index:20;top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));display:flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid #363c4e;border-radius:18px;background:rgba(30,34,45,.92);color:#fff;font:bold 13px Arial,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#fab[aria-expanded="true"]{border-color:#2962ff}
+#fab i{font-style:normal;font-size:10px;color:#9aa1b2;transition:transform .15s}
+#fab[aria-expanded="true"] i{transform:rotate(180deg)}
+
+/* dropdown with the other pairs */
+#scrim{position:fixed;inset:0;z-index:18}
+#menu{position:fixed;z-index:19;top:calc(max(8px,env(safe-area-inset-top)) + 42px);left:max(8px,env(safe-area-inset-left));width:min(288px,calc(100vw - 16px));max-height:calc(100dvh - 64px - env(safe-area-inset-top));overflow-y:auto;padding:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(30,34,45,.97);border:1px solid #363c4e;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#menu[hidden],#scrim[hidden],#msg[hidden]{display:none}
+.opt{padding:10px 4px;border:1px solid #363c4e;border-radius:6px;background:#131722;color:#d1d4dc;font:bold 12px Arial,sans-serif;cursor:pointer}
+.opt:hover{border-color:#2962ff}
+.opt.on{background:#2962ff;border-color:#2962ff;color:#fff}
+#fab:focus-visible,.opt:focus-visible{outline:2px solid #2962ff;outline-offset:2px}
+#msg{position:fixed;z-index:15;left:max(8px,env(safe-area-inset-left));bottom:max(30px,env(safe-area-inset-bottom));padding:6px 10px;border-radius:8px;background:rgba(30,34,45,.95);border:1px solid #363c4e;color:#f6465d;font-size:12px}
+</style>
+</head>
+<body>
+
+<main id="chart"></main>
+<div id="scrim" hidden></div>
+<button type="button" id="fab" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><span id="fabLabel">BTC</span><i>▼</i></button>
+<nav id="menu" hidden aria-label="Trading pairs"></nav>
+<div id="msg" hidden></div>
+
+<script>
+const CFG = {
+    defaults: ["BTCUSDT"],
+    api: "https://fapi.binance.com/fapi/v1/klines",
+    ws: "wss://fstream.binance.com/market/stream",
+    bars: 150,                  // candles in view when a pair loads
+    lineColor: "#f0b90b",
+    symbols: [
+        "AAVEUSDT","ADAUSDT","AVAXUSDT","BCHUSDT","BNBUSDT","BTCUSDT","BTWUSDT","DOTUSDT",
+        "ETCUSDT","ETHUSDT","FILUSDT","HYPEUSDT","LINKUSDT","LTCUSDT","NEARUSDT","SOLUSDT",
+        "SUIUSDT","TAOUSDT","TRXUSDT","UNIUSDT","XLMUSDT","XMRUSDT","XRPUSDT","ZECUSDT"
+    ]
+};
+
+const $ = id => document.getElementById(id);
+const shortName = s => s.replace(/USDT$/i, "");
+let current = CFG.defaults[0];
+let lineVals = [], lines = [];
+
+/* ---------- chart ---------- */
+const chart = LightweightCharts.createChart($("chart"), {
+    autoSize: true,
+    layout: { background: { type: "solid", color: "#131722" }, textColor: "#d1d4dc" },
+    grid: { vertLines: { color: "#1e222d" }, horzLines: { color: "#1e222d" } },
+    rightPriceScale: { borderColor: "#363c4e" },
+    timeScale: { borderColor: "#363c4e", timeVisible: true, secondsVisible: false }
+});
+const series = chart.addCandlestickSeries({
+    upColor: "#26a69a", downColor: "#ef5350", borderVisible: false,
+    wickUpColor: "#26a69a", wickDownColor: "#ef5350",
+    // keep the horizontal lines inside the visible price range
+    autoscaleInfoProvider: original => {
+        const r = original();
+        if (r && lineVals.length) {
+            r.priceRange.minValue = Math.min(r.priceRange.minValue, ...lineVals);
+            r.priceRange.maxValue = Math.max(r.priceRange.maxValue, ...lineVals);
+        }
+        return r;
+    }
+});
+
+/* ---------- URL: ?pair=ethusdt.p&u=60102  (u = price of the line, several: u=60102,61500) ---------- */
+function normalize(raw) {
+    if (!raw) return null;
+    const s = raw.trim().toUpperCase().replace(/\.P$/, "");
+    return CFG.symbols.includes(s) ? s : null;
+}
+function readUrl() {
+    const q = new URLSearchParams(location.search);
+    current = normalize(q.get("pair") || (q.get("pairs") || "").split(",")[0]) || CFG.defaults[0];
+    return (q.get("u") || "").split(",").map(parseFloat).filter(v => Number.isFinite(v) && v > 0);
+}
+function writeUrl() {
+    try {
+        const url = new URL(location.href);
+        url.searchParams.delete("pairs");
+        url.searchParams.delete("u");               // the line belongs to the pair the link was opened with
+        url.searchParams.set("pair", current.toLowerCase() + ".p");
+        history.pushState({ pair: current }, "", url);
+    } catch (e) {}
+}
+function setLines(vals) {
+    lines.forEach(l => series.removePriceLine(l));
+    lineVals = vals.slice();
+    lines = vals.map(price => series.createPriceLine({
+        price, color: CFG.lineColor, lineWidth: 2, lineStyle: LightweightCharts.LineStyle.Solid,
+        axisLabelVisible: true, title: "u"
+    }));
+}
+
+/* ---------- data: Binance USDⓈ-M 1m candles, history + live websocket ---------- */
+let gen = 0, ws = null, retryTimer = null, retryTry = 0, fit = true;
+function msg(text) { $("msg").textContent = text || ""; $("msg").hidden = !text; }
+
+async function loadSymbol() {
+    const my = ++gen, sym = current;
+    clearTimeout(retryTimer);
+    if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+    try {
+        const r = await fetch(`${CFG.api}?symbol=${sym}&interval=1m&limit=1000`);
+        const d = await r.json();
+        if (!Array.isArray(d)) throw new Error(d && d.msg ? d.msg : "Bad response");
+        if (my !== gen) return;
+        const dec = Math.max(0, ...d.map(k => (String(k[4]).split(".")[1] || "").length));
+        series.applyOptions({ priceFormat: { type: "price", precision: dec, minMove: 1 / 10 ** dec } });
+        series.setData(d.map(k => ({ time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4] })));
+        if (fit) {
+            chart.timeScale().setVisibleLogicalRange({ from: d.length - CFG.bars, to: d.length + 8 });
+            fit = false;
+        }
+        retryTry = 0; msg("");
+        connect(sym, my);
+    } catch (e) {
+        if (my !== gen) return;
+        msg(`${shortName(sym)}: ${e.message}`);
+        retryTimer = setTimeout(loadSymbol, Math.min(30000, 2000 * 2 ** Math.min(retryTry++, 4)));
+    }
+}
+function connect(sym, my) {
+    ws = new WebSocket(CFG.ws);
+    ws.onopen = () => {
+        if (my !== gen) return;
+        ws.send(JSON.stringify({ method: "SUBSCRIBE", params: [sym.toLowerCase() + "@kline_1m"], id: 1 }));
+    };
+    ws.onmessage = e => {
+        if (my !== gen) return;
+        let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+        const d = m && m.data;
+        if (!d || d.e !== "kline" || d.s !== sym) return;
+        const k = d.k;
+        try { series.update({ time: Math.floor(k.t / 1000), open: +k.o, high: +k.h, low: +k.l, close: +k.c }); } catch (x) {}
+    };
+    ws.onclose = () => {
+        if (my !== gen) return;
+        retryTimer = setTimeout(loadSymbol, Math.min(30000, 1000 * 2 ** Math.min(retryTry++, 5)));   // reload history, then reconnect
+    };
+    ws.onerror = () => {};
+}
+// phones pause background tabs: refill and reconnect when the tab comes back
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadSymbol(); });
+
+/* ---------- floating button + pair dropdown ---------- */
+function applyState() {
+    $("fabLabel").textContent = shortName(current);
+    document.querySelectorAll(".opt").forEach(b => b.classList.toggle("on", b.dataset.symbol === current));
+}
+function setMenu(open) {
+    $("menu").hidden = !open;
+    $("scrim").hidden = !open;
+    $("fab").setAttribute("aria-expanded", String(open));
+}
+function selectPair(symbol) {
+    setMenu(false);
+    if (symbol === current) return;
+    current = symbol;
+    setLines([]);
+    fit = true;
+    applyState();
+    writeUrl();
+    loadSymbol();
+}
+CFG.symbols.forEach(symbol => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = shortName(symbol);
+    b.dataset.symbol = symbol;
+    b.addEventListener("click", () => selectPair(symbol));
+    $("menu").appendChild(b);
+});
+$("fab").addEventListener("click", () => setMenu($("menu").hidden));
+$("scrim").addEventListener("click", () => setMenu(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+window.addEventListener("popstate", () => { setLines(readUrl()); fit = true; applyState(); loadSymbol(); });
+
+setLines(readUrl());
+applyState();
+loadSymbol();
+</script>
+
+</body>
+</html>
