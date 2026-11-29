@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" href="https://media.silhouettedesignstore.com/media/catalog/product/cache/07724bc829ac4d331e977e053f440786/h/e/heart-letter-i.jpg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<title>alert</title>
+<title>alertCompact</title>
 <style>
 :root{--bg:#0b1220;--panel:rgba(20,30,50,.72);--panel2:rgba(28,40,64,.85);--line:rgba(120,140,180,.18);--text:#e6ebf5;--muted:#8b97ad;--up:#2ebd85;--dn:#f6465d;--accent:#f0b90b;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -96,7 +96,7 @@ const CFG = {
  symbols:["BTCUSDT","HYPEUSDT","ZECUSDT","NEARUSDT","ETHUSDT","SOLUSDT","BNBUSDT","TRXUSDT","XMRUSDT","BTWUSDT","LSKUSDT","LINKUSDT","AAVEUSDT","UNIUSDT","XRPUSDT","LTCUSDT","BCHUSDT","SUIUSDT","TAOUSDT","ADAUSDT","AVAXUSDT","DOTUSDT","ETCUSDT","FILUSDT","XLMUSDT"],
  focus:["BTCUSDT","HYPEUSDT","ZECUSDT","ETHUSDT","SOLUSDT"],   // Focus mode: only these rows show and alert
  interval:"1d",
- chart:"https://nishandangi.github.io/projects/chartCompact?u=",   // symbol link = this + the most recently broken previous high / low
+ chart:"https://nishandangi.github.io/projects/chartCompact",   // symbol link = this + ?p=<pair>.P&u=<most recently broken previous high / low>
  ws:"wss://fstream.binance.com/market/stream",
  api:"https://fapi.binance.com/fapi/v1/klines",
  syncMs:9e5, syncDelay:3000, timeoutMs:15000,
@@ -157,8 +157,10 @@ renderLog();
 /* ---------- table ---------- */
 const newState=()=>({b:null,c:null,price:null,up:false,down:false,seeded:false,curT:null,upAt:null,dnAt:null,bf:false,buyM:false,sellM:false,sig:"",drawn:0,bad:false,last:""});
 CFG.symbols.forEach(s=>ST[s]=newState());
+/* chart link: ?p=BTCUSDT.P&u=<level>; u is left out while nothing is broken */
+const chartUrl=(sym,lv)=>`${CFG.chart}?p=${sym}.P`+(lv==null?"":`&u=${encodeURIComponent(lv)}`);
 $("rows").innerHTML=CFG.symbols.map(s=>
- `<tr id="r-${s}"${inMode(s)?"":' class="off"'}><td class="sym"><div class="top"><a href="${CFG.chart}" target="_blank" rel="noopener noreferrer">${s.replace("USDT","")}</a><span class="status"><span class="badge">Loading</span></span></div><div class="price">–</div></td><td class="prev">–</td></tr>`
+ `<tr id="r-${s}"${inMode(s)?"":' class="off"'}><td class="sym"><div class="top"><a href="${chartUrl(s)}" target="_blank" rel="noopener noreferrer">${s.replace("USDT","")}</a><span class="status"><span class="badge">Loading</span></span></div><div class="price">–</div></td><td class="prev">–</td></tr>`
 ).join("");
 
 const fmt=v=>v>=1000?v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):v>=1?v.toFixed(4):v.toFixed(6);
@@ -329,7 +331,7 @@ function render(sym,force){
   const row=$("r-"+sym), p=a[a.length-2], c=a[a.length-1];
   const label=s.buyM&&s.sellM?["both strong","Buy ▲ + Sell ▼"]:s.buyM?["up strong","Buy ▲"]:s.sellM?["dn strong","Sell ▼"]:["","Inside"];
   const lv=breakLevel(s,p,c);
-  row.querySelector(".top a").href=CFG.chart+(lv==null?"":encodeURIComponent(lv));
+  row.querySelector(".top a").href=chartUrl(sym,lv);
   row.querySelector(".price").textContent=fmt(c.c);
   row.querySelector(".prev").innerHTML=prevCell(p,c.h>p.h,c.l<p.l,s.upAt,s.dnAt);
   row.classList.toggle("m-up",s.buyM);
@@ -423,7 +425,7 @@ function resetView(){
     const s=ST[sym], row=$("r-"+sym);
     Object.assign(s,{b:null,c:null,seeded:false,curT:null,up:false,down:false,upAt:null,dnAt:null,bf:false,sig:"",buyM:false,sellM:false,last:""});
     row.classList.remove("flash-up","flash-dn","m-up","m-dn");
-    row.querySelector(".top a").href=CFG.chart;
+    row.querySelector(".top a").href=chartUrl(sym);
     if(!s.bad){
       row.querySelector(".price").textContent="–";
       row.querySelector(".prev").textContent="–";
