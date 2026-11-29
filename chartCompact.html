@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#131722">
 <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/8068/8068184.png">
-<title>quardric1m</title>
+<title>compactChart</title>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -81,20 +81,20 @@ const series = chart.addCandlestickSeries({
 /* ---------- URL: ?pair=ethusdt.p&u=60102  (u = price of the line, several: u=60102,61500) ---------- */
 function normalize(raw) {
     if (!raw) return null;
-    const s = raw.trim().toUpperCase().replace(/\.P$/, "");
+    let s = raw.trim().toUpperCase().replace(/^BINANCE:/, "").replace(/\.P$/, "");
+    if (!s.endsWith("USDT")) s += "USDT";          // ?p=HYPE also works
     return CFG.symbols.includes(s) ? s : null;
 }
 function readUrl() {
     const q = new URLSearchParams(location.search);
-    current = normalize(q.get("pair") || (q.get("pairs") || "").split(",")[0]) || CFG.defaults[0];
+    current = normalize(q.get("p") || q.get("pair") || (q.get("pairs") || "").split(",")[0]) || CFG.defaults[0];
     return (q.get("u") || "").split(",").map(parseFloat).filter(v => Number.isFinite(v) && v > 0);
 }
 function writeUrl() {
     try {
         const url = new URL(location.href);
-        url.searchParams.delete("pairs");
-        url.searchParams.delete("u");               // the line belongs to the pair the link was opened with
-        url.searchParams.set("pair", current.toLowerCase() + ".p");
+        ["pair", "pairs", "u"].forEach(k => url.searchParams.delete(k));  // the line belongs to the pair the link was opened with
+        url.searchParams.set("p", current + ".P");
         history.pushState({ pair: current }, "", url);
     } catch (e) {}
 }
